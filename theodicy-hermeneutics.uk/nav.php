@@ -81,6 +81,8 @@
       
 </button>
 <div class="dropdown-content">
+  <a href="xmas1.php">Christs-mass</a>
+  
   <a href="evol1.php">"Evolution"</a>
   <a href="jesus1.php">Jesus the Christ</a>
   <a href="pelagius1.php">Pelagius and Augustine</a>
@@ -102,6 +104,7 @@
       <i class="fa fa-caret-down"></i>
     </button>
     <div class="dropdown-content">
+      <a href="air1.php">Air Disaster</a>
       <a href="nowak1.php">Henry testing Nowak</a>
       <a href="kirk1.php">Charlie Kirk</a>
       <a href="kisscam1.php">Kiss cam</a>
@@ -128,6 +131,7 @@
       <i class="fa fa-caret-down"></i>
     </button>
     <div class="dropdown-content">
+      <a href="xmas1.php">Christs-mass</a>
       <a href="ross1.php">Spiritual Maturity</a>
     <a href="theodicy1.php">Theodicy</a>
     <a href="tv1.php">Christian tv</a>

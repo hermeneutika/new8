@@ -89,29 +89,12 @@ class Ai1wm_Main_Controller {
 		add_action( 'admin_init', array( $this, 'check_user_role_capability' ) );
 		add_action( 'admin_init', array( $this, 'schedule_crons' ) );
 		add_action( 'admin_init', array( $this, 'load_textdomain' ) );
+		add_action( 'admin_init', array( $this, 'load_scripts_and_styles' ) );
 
 		// Load commands and buttons
 		add_action( 'plugins_loaded', array( $this, 'ai1wm_loaded' ), 10 );
 		add_action( 'plugins_loaded', array( $this, 'ai1wm_commands' ), 10 );
 		add_action( 'plugins_loaded', array( $this, 'ai1wm_buttons' ), 10 );
-
-		// Register scripts and styles
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_servmask_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_settings_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_export_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_import_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_backups_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_schedules_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_reset_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'register_updater_scripts_and_styles' ), 5 );
-
-		// Enqueue scripts and styles
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_export_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_import_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_backups_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_schedules_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_reset_scripts_and_styles' ), 5 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_updater_scripts_and_styles' ), 5 );
 
 		// Render the bulk delete button below the backups list
 		add_action( 'ai1wm_backups_left_end', 'Ai1wm_Backups_Controller::bulk_delete_button' );
@@ -328,11 +311,15 @@ class Ai1wm_Main_Controller {
 	/**
 	 * Check user role capability
 	 *
+	 * Only administrators are warned. is_super_admin() covers both installs: the
+	 * super admin list on multisite, and delete_users, meaning an administrator, on
+	 * a standalone install.
+	 *
 	 * @return void
 	 */
 	public function check_user_role_capability() {
-		if ( ( $user = wp_get_current_user() ) && in_array( 'administrator', $user->roles ) ) {
-			if ( ! $user->has_cap( 'export' ) || ! $user->has_cap( 'import' ) ) {
+		if ( is_super_admin() ) {
+			if ( ! ( current_user_can( 'ai1wm_export_site' ) || current_user_can( 'ai1wm_import_site' ) ) ) {
 				if ( is_multisite() ) {
 					return add_action( 'network_admin_notices', array( $this, 'missing_role_capability_notice' ) );
 				} else {
@@ -705,7 +692,7 @@ class Ai1wm_Main_Controller {
 		add_menu_page(
 			'All-in-One WP Migration',
 			'All-in-One WP Migration',
-			'export',
+			'ai1wm_export_site',
 			'ai1wm_export',
 			'Ai1wm_Export_Controller::index',
 			'',
@@ -716,7 +703,7 @@ class Ai1wm_Main_Controller {
 			'ai1wm_export',
 			__( 'Export', 'all-in-one-wp-migration' ),
 			__( 'Export', 'all-in-one-wp-migration' ),
-			'export',
+			'ai1wm_export_site',
 			'ai1wm_export',
 			'Ai1wm_Export_Controller::index'
 		);
@@ -739,12 +726,12 @@ class Ai1wm_Main_Controller {
 			'Ai1wm_Backups_Controller::index'
 		);
 
-		if ( ! ( defined( 'AI1WMVE_PATH' ) || defined( 'AI1WMKE_PATH' ) ) ) {
+		if ( ! ( defined( 'AI1WMVE_PATH' ) || defined( 'AI1WMKE_PATH' ) || defined( 'AI1WMME_PATH' ) || defined( 'AI1WMUE_PATH' ) ) ) {
 			add_submenu_page(
 				'ai1wm_export',
 				__( 'Reset Hub', 'all-in-one-wp-migration' ),
 				__( 'Reset Hub', 'all-in-one-wp-migration' ) . Ai1wm_Template::get_content( 'main/premium-badge' ),
-				'export',
+				'ai1wm_export_site',
 				'ai1wm_reset',
 				'Ai1wm_Reset_Controller::index'
 			);
@@ -753,10 +740,37 @@ class Ai1wm_Main_Controller {
 				'ai1wm_export',
 				__( 'Schedules', 'all-in-one-wp-migration' ),
 				__( 'Schedules', 'all-in-one-wp-migration' ) . Ai1wm_Template::get_content( 'main/premium-badge' ),
-				'export',
+				'ai1wm_export_site',
 				'ai1wm_schedules',
 				'Ai1wm_Schedules_Controller::index'
 			);
+		}
+	}
+
+	/**
+	 * Register and enqueue admin scripts and styles for users who can export or import
+	 *
+	 * @return void
+	 */
+	public function load_scripts_and_styles() {
+		if ( current_user_can( 'ai1wm_export_site' ) || current_user_can( 'ai1wm_import_site' ) ) {
+			// Register scripts and styles
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_servmask_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_settings_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_export_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_import_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_backups_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_schedules_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_reset_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'register_updater_scripts_and_styles' ), 5 );
+
+			// Enqueue scripts and styles
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_export_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_import_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_backups_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_schedules_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_reset_scripts_and_styles' ), 5 );
+			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_updater_scripts_and_styles' ), 5 );
 		}
 	}
 
@@ -902,6 +916,7 @@ class Ai1wm_Main_Controller {
 				'want_to_delete_selected_singular'    => __( 'Are you sure you want to delete %d selected backup?', 'all-in-one-wp-migration' ),
 				'want_to_delete_selected_plural'      => __( 'Are you sure you want to delete %d selected backups?', 'all-in-one-wp-migration' ),
 				'delete_selected'                     => __( 'Delete (%d selected)', 'all-in-one-wp-migration' ),
+				'session_expired'                     => __( 'Your session has expired. The page will reload so you can log in again.', 'all-in-one-wp-migration' ),
 				'unlimited'                           => __( 'Backup restore requires the Unlimited Extension. <a href="https://servmask.com/products/unlimited-extension" target="_blank">Get it here</a>', 'all-in-one-wp-migration' ),
 				'restore_from_file'                   => sprintf(
 					/* translators: 1: Link to Unlimited Extension */
@@ -1000,7 +1015,7 @@ class Ai1wm_Main_Controller {
 			'ai1wm_uploader',
 			array(
 				'max_file_size' => wp_max_upload_size(),
-				'url'           => wp_make_link_relative( add_query_arg( array( 'ai1wm_import' => 1 ), admin_url( 'admin-ajax.php?action=ai1wm_import' ) ) ),
+				'url'           => wp_make_link_relative( add_query_arg( array( 'ai1wm_import' => 1, 'ai1wm_manual_import' => 1 ), admin_url( 'admin-ajax.php?action=ai1wm_import' ) ) ),
 				'params'        => array(
 					'priority'   => 5,
 					'secret_key' => get_option( AI1WM_SECRET_KEY ),
@@ -1161,7 +1176,7 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function enqueue_export_scripts_and_styles( $hook ) {
-		if ( stripos( 'toplevel_page_ai1wm_export', $hook ) === false ) {
+		if ( get_plugin_page_hookname( 'ai1wm_export', 'ai1wm_export' ) !== $hook ) {
 			return;
 		}
 
@@ -1183,7 +1198,7 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function enqueue_import_scripts_and_styles( $hook ) {
-		if ( stripos( 'all-in-one-wp-migration_page_ai1wm_import', $hook ) === false ) {
+		if ( get_plugin_page_hookname( 'ai1wm_import', 'ai1wm_export' ) !== $hook ) {
 			return;
 		}
 
@@ -1205,7 +1220,7 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function enqueue_backups_scripts_and_styles( $hook ) {
-		if ( stripos( 'all-in-one-wp-migration_page_ai1wm_backups', $hook ) === false ) {
+		if ( get_plugin_page_hookname( 'ai1wm_backups', 'ai1wm_export' ) !== $hook ) {
 			return;
 		}
 
@@ -1227,7 +1242,7 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function enqueue_schedules_scripts_and_styles( $hook ) {
-		if ( stripos( 'all-in-one-wp-migration_page_ai1wm_schedules', $hook ) === false ) {
+		if ( get_plugin_page_hookname( 'ai1wm_schedules', 'ai1wm_export' ) !== $hook ) {
 			return;
 		}
 
@@ -1249,7 +1264,7 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function enqueue_reset_scripts_and_styles( $hook ) {
-		if ( stripos( 'all-in-one-wp-migration_page_ai1wm_reset', $hook ) === false ) {
+		if ( get_plugin_page_hookname( 'ai1wm_reset', 'ai1wm_export' ) !== $hook ) {
 			return;
 		}
 
@@ -1297,22 +1312,28 @@ class Ai1wm_Main_Controller {
 	 * @return void
 	 */
 	public function init() {
-		$user = $password = false;
+		// Capture the HTTP Basic credentials so a loopback export/import/reset can replay them past
+		// a server-level auth wall. Restrict the capture to a user who can run a migration: init()
+		// runs on admin_init, which also fires on admin-ajax.php and admin-post.php requests that
+		// have not authenticated.
+		if ( current_user_can( 'ai1wm_export_site' ) || current_user_can( 'ai1wm_import_site' ) ) {
+			$user = $password = false;
 
-		// Set username
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) ) {
-			$user = $_SERVER['PHP_AUTH_USER'];
-		} elseif ( isset( $_SERVER['REMOTE_USER'] ) ) {
-			$user = $_SERVER['REMOTE_USER'];
-		}
+			// Set username
+			if ( isset( $_SERVER['PHP_AUTH_USER'] ) ) {
+				$user = $_SERVER['PHP_AUTH_USER'];
+			} elseif ( isset( $_SERVER['REMOTE_USER'] ) ) {
+				$user = $_SERVER['REMOTE_USER'];
+			}
 
-		// Set password
-		if ( isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$password = $_SERVER['PHP_AUTH_PW'];
-		}
+			// Set password
+			if ( isset( $_SERVER['PHP_AUTH_PW'] ) ) {
+				$password = $_SERVER['PHP_AUTH_PW'];
+			}
 
-		if ( $user !== false && $password !== false ) {
-			update_option( AI1WM_AUTH_HEADER, base64_encode( sprintf( '%s:%s', $user, $password ) ) );
+			if ( $user !== false && $password !== false ) {
+				update_option( AI1WM_AUTH_HEADER, base64_encode( sprintf( '%s:%s', $user, $password ) ) );
+			}
 		}
 
 		// Check for updates
@@ -1335,11 +1356,6 @@ class Ai1wm_Main_Controller {
 		add_action( 'wp_ajax_nopriv_ai1wm_export', 'Ai1wm_Export_Controller::export' );
 		add_action( 'wp_ajax_nopriv_ai1wm_import', 'Ai1wm_Import_Controller::import' );
 		add_action( 'wp_ajax_nopriv_ai1wm_status', 'Ai1wm_Status_Controller::status' );
-		add_action( 'wp_ajax_nopriv_ai1wm_feedback', 'Ai1wm_Feedback_Controller::feedback' );
-
-		add_action( 'wp_ajax_nopriv_ai1wm_backup_delete', 'Ai1wm_Backups_Controller::delete' );
-		add_action( 'wp_ajax_nopriv_ai1wm_backup_list', 'Ai1wm_Backups_Controller::backup_list' );
-		add_action( 'wp_ajax_nopriv_ai1wm_backup_add_label', 'Ai1wm_Backups_Controller::add_label' );
 
 		// Private actions
 		add_action( 'wp_ajax_ai1wm_export', 'Ai1wm_Export_Controller::export' );
@@ -1347,15 +1363,20 @@ class Ai1wm_Main_Controller {
 		add_action( 'wp_ajax_ai1wm_status', 'Ai1wm_Status_Controller::status' );
 		add_action( 'wp_ajax_ai1wm_feedback', 'Ai1wm_Feedback_Controller::feedback' );
 
-		add_action( 'wp_ajax_ai1wm_backup_clean', 'Ai1wm_Backups_Controller::clean' );
-		add_action( 'wp_ajax_ai1wm_backup_delete', 'Ai1wm_Backups_Controller::delete' );
-		add_action( 'wp_ajax_ai1wm_backup_list', 'Ai1wm_Backups_Controller::backup_list' );
-		add_action( 'wp_ajax_ai1wm_backup_get_config', 'Ai1wm_Backups_Controller::backup_get_config' );
-		add_action( 'wp_ajax_ai1wm_backup_check_encryption', 'Ai1wm_Backups_Controller::backup_check_encryption' );
-		add_action( 'wp_ajax_ai1wm_backup_list_content', 'Ai1wm_Backups_Controller::backup_list_content' );
-		add_action( 'wp_ajax_ai1wm_backup_add_label', 'Ai1wm_Backups_Controller::add_label' );
-		add_action( 'wp_ajax_ai1wm_backup_download_file', 'Ai1wm_Backups_Controller::download_file' );
-		add_action( 'wp_ajax_ai1wm_backup_download_backup', 'Ai1wm_Backups_Controller::download_backup' );
+		if ( current_user_can( 'ai1wm_import_site' ) ) {
+			add_action( 'wp_ajax_ai1wm_backup_clean', 'Ai1wm_Backups_Controller::clean' );
+			add_action( 'wp_ajax_ai1wm_backup_delete', 'Ai1wm_Backups_Controller::delete' );
+			add_action( 'wp_ajax_ai1wm_backup_list', 'Ai1wm_Backups_Controller::backup_list' );
+			add_action( 'wp_ajax_ai1wm_backup_get_config', 'Ai1wm_Backups_Controller::backup_get_config' );
+			add_action( 'wp_ajax_ai1wm_backup_check_encryption', 'Ai1wm_Backups_Controller::backup_check_encryption' );
+			add_action( 'wp_ajax_ai1wm_backup_list_content', 'Ai1wm_Backups_Controller::backup_list_content' );
+			add_action( 'wp_ajax_ai1wm_backup_add_label', 'Ai1wm_Backups_Controller::add_label' );
+			add_action( 'wp_ajax_ai1wm_backup_download_file', 'Ai1wm_Backups_Controller::download_file' );
+		}
+
+		if ( current_user_can( 'ai1wm_export_site' ) || current_user_can( 'ai1wm_import_site' ) ) {
+			add_action( 'wp_ajax_ai1wm_backup_download_backup', 'Ai1wm_Backups_Controller::download_backup' );
+		}
 	}
 
 	/**
@@ -1400,12 +1421,20 @@ class Ai1wm_Main_Controller {
 	 * @return array<int, string>
 	 */
 	public function add_map_meta_cap( $caps, $cap, $user_id, $args ) {
-		if ( $cap === 'ai1wm_import_site' ) {
+		if ( $cap === 'ai1wm_export_site' ) {
 			if ( is_multisite() ) {
-				return array( 'import', 'manage_network_plugins', 'manage_network_themes' );
+				return array( 'export', 'manage_network' );
 			}
 
-			return array( 'import', 'install_plugins', 'install_themes' );
+			return array( 'export', 'manage_options' );
+		}
+
+		if ( $cap === 'ai1wm_import_site' ) {
+			if ( is_multisite() ) {
+				return array( 'import', 'manage_network' );
+			}
+
+			return array( 'import', 'manage_options' );
 		}
 
 		return $caps;

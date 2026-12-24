@@ -104,6 +104,7 @@
       <i class="fa fa-caret-down"></i>
     </button>
     <div class="dropdown-content">
+      <a href="murray1.php">Douglas Murray</a>
       <a href="air1.php">Air Disaster</a>
       <a href="nowak1.php">Henry testing Nowak</a>
       <a href="kirk1.php">Charlie Kirk</a>

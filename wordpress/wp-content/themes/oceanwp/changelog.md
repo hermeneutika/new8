@@ -1,5 +1,83 @@
 # OceanWP Changelog
 
+### _2026.11.20_ - 4.2.9
+- **Added**:: Compatibility: WooCommerce 11.3.1 version.
+- **Improved**:: WooCommerce: Product Gallery: Product media detection to support products featuring gallery images or other media without a designated featured image.
+- **Improved**:: WooCommerce: Category Images: Category image URL handling and ALT text.
+- **Improved**:: Easy Digital Downloads: Categories: Category link generation.
+- **Improved**:: Easy Digital Downloads: Excerpts: Content filtering for download excerpts.
+- **Improved**:: Easy Digital Downloads: Images: URL handling for download images and default placeholders.
+- **Improved**:: Breadcrumbs: Handling of taxonomy term names: category archives, hierarchical taxonomies, and WooCommerce product breadcrumbs.
+- **Improved**:: Script: Lightbox: Image and gallery functionality.
+- **Updated**:: Template: ...woocommerce/cart/mini-cart.php
+- **Updated**:: Template: ...woocommerce/single-product/product-image.php
+- **Updated**:: Template: ...partials/edd/shortcode-content-excerpt.php
+- **Updated**:: Template: ...partials/edd/shortcode-content-image.php
+- **Fixed**:: Security: Potential vulnerability patched. VulnCheck report from October 29, 2026.
+- **Fixed**:: Security: Potential vulnerability patched. Wordfence report from November 14, 2026.
+
+### _2026.10.26_ - 4.2.8
+- **Updated**:: Template: ...partials/page-header-subheading.php
+- **Fixed**:: Breadcrumbs: Breadcrumbs Trail: The Title Item: The breadcrumbs' title item gets cut off on responsive screens if the title is too long.
+- **Fixed**:: Customizer: Small typography issue in the Breadcrumbs panel.
+- **Fixed**:: Header: Mobile: Sidebar Type: Mobile menu doesn't close on some mobile devices.
+- **Fixed**:: Security: Potential vulnerability patched. Patchstack report from October 22, 2026.
+
+### _2026.10.06_ - 4.2.7
+- **Added**:: Compatibility: WooCommerce 11.2 version.
+- **Improved**:: WooCommerce: Single Product: AJAX Add to Cart handling, including product validation, stock handling, notices, cart fragments, and success/error events.
+- **Improved**:: WooCommerce: Single Product: Floating Bar: AJAX Add to Cart handling, including product validation, stock handling, notices, cart fragments, and success/error events.
+- **Improved**:: WooCommerce: Archives: Quick View: AJAX Add to Cart handling, including product validation, stock handling, notices, cart fragments, and success/error events.
+- **Improved**:: Schema Markup: Blog: Single Post: BlogPosting, headline, author, and related posts schema placement and structure.
+- **Updated**:: Template: ...woocommerce/cart/mini-cart.php
+- **Updated**:: Template: ...partials/entry/header.php
+- **Updated**:: Template: ...partials/entry/layout.php
+- **Updated**:: Template: ...partials/entry/meta.php
+- **Updated**:: Template: ...partials/entry/thumbnail-style/layout.php
+- **Updated**:: Template: ...partials/page-header.php
+- **Updated**:: Template: ...partials/single/header.php
+- **Updated**:: Template: ...partials/single/headers/header-2.php
+- **Updated**:: Template: ...partials/single/headers/header-3.php
+- **Updated**:: Template: ...partials/single/headers/header-4.php
+- **Updated**:: Template: ...partials/single/headers/header-5.php
+- **Updated**:: Template: ...partials/single/headers/header-6.php
+- **Updated**:: Template: ...partials/single/headers/header-7.php
+- **Updated**:: Template: ...partials/single/meta.php
+- **Updated**:: Template: ...partials/single/related-posts.php
+- **Fixed**:: Schema Markup: Blog: Single Post: Meta: Published Date output markup and value while preserving the configured WordPress date format.
+- **Fixed**:: Schema Markup: Blog: Single Post: Meta: Modified Date output markup and value while preserving the configured WordPress date format.
+- **Fixed**:: Schema Markup: Blog: Archive: Meta: Published Date output markup and value while preserving the configured WordPress date format.
+- **Fixed**:: Schema Markup: Blog: Archive: Meta: Modified Date output markup and value while preserving the configured WordPress date format.
+
+### _2026.09.14_ - 4.2.6
+- **Improved**:: Customizer: Custom Templates: Gutenberg template processing and rendering.
+
+### _2026.09.08_ - 4.2.5
+- **Added**:: Compatibility: WooCommerce 11.1.
+- **Improved**:: Language: Polylang: Existing helper function for Polylang supported translations always returns empty string instead of 'null' when no text exists.
+- **Updated**:: Template: .../woocommerce/single-product/product-image.php
+
+### _2026.08.31_ - 4.2.4
+- **Fixed**:: WooCommerce: Variable Products: Disabling 'Custom Select' via Customizer > Performance, causes the 'Clear' button to display an incorrect label after clearing the variation selection.
+- **Fixed**:: WooCommerce: Variable Products: After clearing variation selection, the UI doesn't update when a new variation is selected.
+
+### _2026.08.18_ - 4.2.3
+- **Added**:: Compatibility: WordPress 7.1.
+- **Added**:: Compatibility: WooCommerce 11.
+- **Added**:: Compatibility: PHP: Warning: Undefined variable $form_placeholder_attr in ...partials/header/style/vertical-header-search.php on line 36.
+- **Improved**:: Customizer: Panels and options rendering logic for improved Customizer speed.
+- **Improved**:: Minified CSS files: Encoding changed from 'UTF-8 with BOM' to 'UTF-8' to avoid issues with CSS file combination features delivered by optimization plugins: edd.min.css, gutenberg-editor.min.css, learndash.min.css, llms.min.css, style.min.css, woo-quick-view.min.css, woocommerce.min.css.
+- **Updated**:: Template: ...woocommerce/cart/mini-cart.php (compatibility with WooCommerce 11)
+- **Updated**:: Template: ...partials/header/style/vertical-header-search.php
+
+### _2026.07.28_ - 4.2.2
+- **Added**:: Customizer: Accessibility - A11Y: Enable Keyboard Focus Outline: Option to display inline style for keyboard navigation when all other accessibility options are disabled.
+- **Added**:: OceanWP Theme Panel: Admin Settings: Display Front-End Style Inside the Block Editor option. Minimum requirements: WordPress version 7, and Ocean Extra 2.5.8.
+- **Tweak**:: Accessibility: Headers: Vertical Header: Search Form: Don't display placeholder text if visible label present.
+- **Updated**:: Template: .../partials/header/style/vertical-header-search.php
+- **Fixed**:: CSS Output: An additional comma ',' in the Header CSS output causing Header SVG backgrounds to inherit header menu styling, such as stroke and color.
+- **Fixed**:: Header: Mobile: Sidebar type: Menu doesn't close when an anchor link is selected.
+
 ### _2026.07.01_ - 4.2.1
 - **Improved**:: Accessibility: Focus outline colors logic and fallbacks for keyboard navigation.
 - **Fixed**:: Accessibility: Focus outline color not visible on existing websites that upgraded from previous OceanWP versions to 4.2.0 and enabled the new Accessibility Mode option via Customize > Accessibility - A11Y.
